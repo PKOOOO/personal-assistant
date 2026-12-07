@@ -19,7 +19,7 @@ export type AgentTool<P extends z.ZodObject = z.ZodObject> = {
   name: string
   description: string
   parameters: P
-  handler: (input: z.infer<P>, ctx: { step: StepTools }) => Promise<string>
+  handler: (input: z.infer<P>, ctx: { step: StepTools; callId: string }) => Promise<string>
 }
 
 export const defineTool = <P extends z.ZodObject>(tool: AgentTool<P>): AgentTool => tool as unknown as AgentTool

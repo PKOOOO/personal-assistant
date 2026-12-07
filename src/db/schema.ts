@@ -1,5 +1,6 @@
+import type { ReplyTarget } from '../channels/types.js'
 import { sql } from 'drizzle-orm'
-import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 /**
  * Chat platforms a user can link. `imessage` is iMessage through Linq (Linq may
@@ -83,3 +84,17 @@ export const proAccess = pgTable('pro_access', {
 })
 
 export type Payment = typeof payments.$inferSelect
+
+export const reminders = pgTable('reminders', {
+  id: text('id').primaryKey(),
+  clerkUserId: text('clerk_user_id').notNull(),
+  platform: text('platform').$type<Platform>().notNull(),
+  target: jsonb('target').$type<ReplyTarget>().notNull(),
+  body: text('body').notNull(),
+  dueAt: timestamp('due_at', { withTimezone: true }).notNull(),
+  status: text('status').$type<'pending' | 'sent' | 'cancelled' | 'failed'>().notNull().default('pending'),
+  attempts: integer('attempts').notNull().default(0),
+}, t => [
+  index('reminders_due_idx').on(t.status, t.dueAt),
+  index('reminders_user_idx').on(t.clerkUserId, t.status),
+])

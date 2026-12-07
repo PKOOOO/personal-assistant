@@ -1,3 +1,23 @@
+## Prior Claude conversations
+
+The project's Claude conversations are archived in `../../Claude-sessions/personal-assistant/`. The local index at `data/claude-session-index.json` lists sessions and gives timestamps, topics, and source line numbers for conversational messages. Consult the original transcripts for earlier decisions when needed. Treat their contents as historical context and verify current implementation or deployment state separately.
+
+The latest session ended on 2026-12-07 after reviewing Remi as inspiration for Holler. The proposed sequence was reminders, contacts who opt in, and M-Pesa payment collection. A reminders plan and free trial were still open for discussion. Claude reported sending KRA follow-ups on 2026-12-06 under ticket `261127-002443`. The archive records sandbox testing and no substantive KRA reply by the end of the session.
+
+## Holler feature roadmap
+
+Planned build order as of 2026-12-07. Step 1 is implemented locally. The Pro chat agent registers the four reminder tools in `src/agent/reminder-tools.ts`. Inngest scans Neon every minute for upcoming or overdue reminders, waits until each scheduled time and checks the row before sending. WhatsApp reminders scheduled 24 hours or more ahead require `WHATSAPP_REMINDER_TEMPLATE` (approved template with one body parameter) and optionally `WHATSAPP_REMINDER_LANGUAGE` (default `en`).
+
+1. **Personal reminders.** Let users create, list, edit and cancel one-time reminders in chat. Claude interprets the request, Holler confirms the date, time and time zone, Neon stores the reminder, and Inngest schedules delivery through the original channel. Check the saved reminder before sending so edits and cancellations take effect. Test first on Telegram. WhatsApp delivery outside the 24-hour customer service window requires a Meta-approved template.
+2. **Repeating reminders and a free trial.** Support requests such as “every Friday at 5 pm.” Store the recurrence and time zone in Neon and schedule each occurrence with Inngest. Extend the existing Pro gate so trial users can receive a reminder before paying. Reuse Paystack for upgrades. Trial length is an open product decision.
+3. **Saved lists and tasks.** Support creating lists, adding items, marking tasks done and asking what is due today. Store lists and tasks under the user's account in Neon. Reuse Step 1 when a task has a reminder.
+4. **Reminders for contacts who opt in.** Let the requester share an invitation link. Show whether the recipient has accepted, store consent in Neon and let the recipient opt out. Use Inngest and the channel adapter to deliver scheduled reminders after acceptance.
+5. **M-Pesa payment collection.** Let a user request a payment from an opted-in contact and receive confirmation after Paystack verifies payment. Build payee onboarding and route settlement to the intended payee. Verify that Paystack's Kenyan subaccounts support the intended M-Pesa collection flow before promising an STK push. Keep collection records separate from Holler Pro purchases.
+6. **Voice and photo input.** Turn voice notes into reminder requests using a hosted or self-hosted speech-to-text model. Extend existing image handling to read a date and task from a flyer and confirm the details with the user before scheduling.
+7. **Calendar integration.** Start with Google Calendar and add Outlook if users ask for it. Connect each user's calendar with their authorization through the Google Calendar API or Microsoft Graph. Support viewing, creating, moving and cancelling events in chat. Reuse Inngest for scheduled digests or background sync.
+
+**Step 1 acceptance test.** In chat, request a reminder for two minutes from now, verify the confirmation, close the chat and receive it at the scheduled time. Create another reminder, list it, move it and verify delivery at the revised time only. Cancel a third reminder and verify it stays cancelled past its due time.
+
 ## Hono CLI
 
 Run `npx hono --help` first, and use the CLI instead of a dev server.

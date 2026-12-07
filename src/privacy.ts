@@ -1,7 +1,7 @@
 // Public privacy policy at GET /privacy (Meta requires a Privacy Policy URL to
 // publish the WhatsApp app "holler"). Keep it in line with what the code
 // actually stores and who processes it; update the date when it changes.
-const UPDATED = '21 November 2026'
+const UPDATED = '7 December 2026'
 const CONTACT = 'hardhaven4@gmail.com'
 
 export const privacyPolicyHtml = `<!doctype html>
@@ -34,6 +34,7 @@ export const privacyPolicyHtml = `<!doctype html>
   <li><strong>Your phone number</strong> and your account ID on each chat app you use (for example your Telegram user ID or WhatsApp ID). Your phone number is your account: the same number on WhatsApp, Telegram and iMessage is one account.</li>
   <li><strong>Your messages and our replies</strong>, so the assistant can remember the conversation.</li>
   <li><strong>Files you send</strong> (documents, photos, audio, video) and files the assistant makes for you.</li>
+  <li><strong>Reminders</strong>: we save your reminder text, scheduled time, delivery status and chat address to manage and deliver reminders you request.</li>
   <li><strong>Payment records</strong> for Pro: the M-Pesa number you paid from, amount, date, status and M-Pesa receipt number. We never see or store your M-Pesa PIN.</li>
   <li><strong>Technical logs</strong>: message IDs, timings and error details, used to keep the service running. These do not contain your message text, files or phone number.</li>
 </ul>

@@ -19,6 +19,7 @@ import { AGENT_NAME, toolDefinition, type AgentTool } from './tool.js'
 import { webTools, webToolsEnabled } from './web-tools.js'
 import { sandboxEnabled } from './sandbox.js'
 import { sandboxTools, type SandboxToolContext } from './sandbox-tools.js'
+import { reminderTools } from './reminder-tools.js'
 import { billingTools } from './billing-tools.js'
 import { KRA_TEST_PROMPT, kraTestTools, kraTestToolsEnabled } from './kra-tools.js'
 import type { Channel } from '../channels/types.js'
@@ -78,7 +79,7 @@ Keep replies concise: lead with the answer, then the top few options (usually up
 function systemPrompt(channel: Channel) {
   const now = new Date()
   const date = now.toISOString().slice(0, 10)
-  const time = now.toISOString().slice(11, 16)
+  const time = now.toISOString().slice(11, 19)
   const notes = [
     !webToolsEnabled() &&
       'Live lookups are unavailable right now. If a request needs current information, say you cannot check it at the moment.',
@@ -88,6 +89,9 @@ function systemPrompt(channel: Channel) {
   const tools = notes.length ? `\n\n# Note\n${notes.join('\n')}` : ''
   return `You are a personal assistant that people chat with on ${channel.displayName}. ${BASE_PROMPT}
 ${channel.replyStyle}${tools}${kraTestToolsEnabled() ? KRA_TEST_PROMPT : ''}
+
+# Personal reminders
+Use the reminder tools for one-time personal reminders. Confirm only after the tool succeeds and include the local date, time and zone. Ask when a time or intended reminder is ambiguous. List pending reminders to resolve edits or cancellations. Recurring reminders and reminders to other people are unavailable.
 
 # Date and time
 It is now ${date} ${time} UTC. Users are rarely on UTC: before resolving "today", "tonight", "tomorrow" or "this weekend", pick the user's UTC offset (from a place they live in or ask about, e.g. Mombasa/Nairobi is UTC+3, London UTC+0, New York UTC-5, India UTC+5:30; or a timezone mentioned in this chat or returned by a maps result) and read their local date and time from this table. Don't calculate it yourself.
@@ -172,6 +176,7 @@ export async function answer(
     ...(webToolsEnabled() ? webTools : []),
     ...(sandboxEnabled() ? sandboxTools(chat) : []),
     ...billingTools(chat),
+    ...reminderTools(chat),
     ...(kraTestToolsEnabled() ? kraTestTools() : []),
   ]
   const toolsByName = new Map(tools.map((t) => [t.name, t]))
@@ -256,7 +261,7 @@ export async function answer(
             ? `Error: unknown tool ${use.name}`
             : !input!.success
               ? `Error: invalid input: ${input!.error.message}`
-              : await tool.handler(input!.data, { step })
+              : await tool.handler(input!.data, { step, callId: use.id })
           results.push({
             type: 'tool_result',
             tool_use_id: use.id,

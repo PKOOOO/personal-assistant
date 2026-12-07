@@ -51,6 +51,8 @@ export type InboundMessage = {
 export type ReplyTarget = Record<string, string | number | undefined>
 
 export type SendOptions = {
+  /** A scheduled delivery needs to record a provider rejection as a failure. */
+  requireDeliveryAcceptance?: boolean
   /** Thread the message to the user's message, where the platform supports it. */
   replyToMessage?: InboundMessage
   /** A link to show with the text (a button on Telegram, a link card on iMessage). */

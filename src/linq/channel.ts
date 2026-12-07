@@ -95,11 +95,11 @@ export function parseLinqWebhook(rawBody: string, headers: Record<string, string
 }
 
 /** Sends one message, ignoring sends Linq says can never be delivered. */
-async function send(target: ReplyTarget, parts: Parameters<LinqAPIV3['chats']['messages']['send']>[1]['message']['parts']) {
+async function send(target: ReplyTarget, parts: Parameters<LinqAPIV3['chats']['messages']['send']>[1]['message']['parts'], requireAcceptance = false) {
   try {
     await linq().chats.messages.send(chatId(target), { message: { parts } })
   } catch (err) {
-    if (err instanceof APIError && err.status === 403 && err.code !== undefined && UNSENDABLE.has(err.code)) {
+    if (!requireAcceptance && err instanceof APIError && err.status === 403 && err.code !== undefined && UNSENDABLE.has(err.code)) {
       log.warn('message not sendable', { platform: 'imessage', chatId: chatId(target), linqCode: err.code, error: err.message })
       return
     }
@@ -117,7 +117,7 @@ export const linqChannel: Channel = {
 
   async sendText(target, text, options = {}) {
     for (let i = 0; i < text.length; i += MAX_TEXT) {
-      await send(target, [{ type: 'text', value: text.slice(i, i + MAX_TEXT) }])
+      await send(target, [{ type: 'text', value: text.slice(i, i + MAX_TEXT) }], options.requireDeliveryAcceptance)
     }
     // A link part must be alone in its message; iMessage shows it as a card.
     if (options.link) await send(target, [{ type: 'link', value: options.link.url }])

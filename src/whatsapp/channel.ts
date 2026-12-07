@@ -244,3 +244,17 @@ export const whatsappChannel: Channel = {
     })
   },
 }
+
+// Meta returns 131047 when the 24-hour customer service window has closed.
+export async function sendWhatsAppReminder(target: ReplyTarget, body: string) {
+  try {
+    await whatsappChannel.sendText(target, body)
+  } catch (err) {
+    const name = process.env.WHATSAPP_REMINDER_TEMPLATE
+    if (!name || !(err instanceof Error) || !err.message.includes('(code 131047)')) throw err
+    await send(target, { type: 'template', template: {
+      name, language: { code: process.env.WHATSAPP_REMINDER_LANGUAGE || 'en' },
+      components: [{ type: 'body', parameters: [{ type: 'text', text: body }] }],
+    } })
+  }
+}
