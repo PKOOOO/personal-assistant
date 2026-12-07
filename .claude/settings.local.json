@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(RAILWAY_CALLER=\"skill:use-railway@1.7.0\" RAILWAY_AGENT_SESSION=\"railway-skill-1762525000-pa\" railway up --new --name personal-assistant -y --ci)",
+      "Bash(npx -y clerk@latest:*)",
+      "Bash(npx clerk@latest:*)",
+      "Bash(npx clerk:*)",
+      "Bash(clerk:*)"
+    ]
+  }
+}
