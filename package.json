@@ -1,5 +1,6 @@
 {
   "name": "personal-assistant",
+  "packageManager": "pnpm@12.26.0",
   "type": "module",
   "scripts": {
     "dev": "INNGEST_DEV=1 tsx watch --env-file=.env --import ./src/instrument.ts src/index.ts",
