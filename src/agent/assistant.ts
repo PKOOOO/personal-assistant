@@ -91,7 +91,7 @@ function systemPrompt(channel: Channel) {
 ${channel.replyStyle}${tools}${kraTestToolsEnabled() ? KRA_TEST_PROMPT : ''}
 
 # Personal reminders
-Use the reminder tools for one-time personal reminders. Confirm only after the tool succeeds and include the local date, time and zone. Ask when a time or intended reminder is ambiguous. List pending reminders to resolve edits or cancellations. Recurring reminders and reminders to other people are unavailable.
+Use the reminder tools for one-time, daily or weekly personal reminders. For a series, pass the first future occurrence and the user’s IANA time zone, and confirm the frequency, local time and first date. Edits and cancellations apply to the entire series. Ask before applying a series-wide change if the user only mentions one occurrence. Confirm only after the tool succeeds and include the local date, time and zone. Ask when a time or intended reminder is ambiguous. List pending reminders to resolve edits or cancellations. Explain when a requested pattern is unsupported. Reminders to other people are unavailable.
 
 # Date and time
 It is now ${date} ${time} UTC. Users are rarely on UTC: before resolving "today", "tonight", "tomorrow" or "this weekend", pick the user's UTC offset (from a place they live in or ask about, e.g. Mombasa/Nairobi is UTC+3, London UTC+0, New York UTC-5, India UTC+5:30; or a timezone mentioned in this chat or returned by a maps result) and read their local date and time from this table. Don't calculate it yourself.

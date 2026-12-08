@@ -85,12 +85,15 @@ export const proAccess = pgTable('pro_access', {
 
 export type Payment = typeof payments.$inferSelect
 
+export type ReminderRecurrence = { frequency: 'daily' | 'weekly', timeZone: string, anchor: string }
+
 export const reminders = pgTable('reminders', {
   id: text('id').primaryKey(),
   clerkUserId: text('clerk_user_id').notNull(),
   platform: text('platform').$type<Platform>().notNull(),
   target: jsonb('target').$type<ReplyTarget>().notNull(),
   body: text('body').notNull(),
+  recurrence: jsonb('recurrence').$type<ReminderRecurrence>(),
   dueAt: timestamp('due_at', { withTimezone: true }).notNull(),
   status: text('status').$type<'pending' | 'sent' | 'cancelled' | 'failed'>().notNull().default('pending'),
   attempts: integer('attempts').notNull().default(0),
